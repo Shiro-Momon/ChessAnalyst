@@ -1,0 +1,44 @@
+# Production compose — routed by an existing Traefik instance.
+# Set TRAEFIK_NETWORK, CHESS_HOSTNAME, CERT_RESOLVER and JWT_SECRET in .env.
+# For local testing without Traefik use: docker compose -f docker-compose.local.yml up
+services:
+  backend:
+    build: ./backend
+    environment:
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
+      - STOCKFISH_DEPTH=${STOCKFISH_DEPTH:-14}
+      - STOCKFISH_THREADS=${STOCKFISH_THREADS:-2}
+      - STOCKFISH_HASH_MB=${STOCKFISH_HASH_MB:-256}
+    volumes:
+      - chessanalyst_data:/data
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.chessanalyst-api.rule=Host(`${CHESS_HOSTNAME}`) && PathPrefix(`/api`)
+      - traefik.http.routers.chessanalyst-api.entrypoints=websecure
+      - traefik.http.routers.chessanalyst-api.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.chessanalyst-api.priority=20
+      - traefik.http.services.chessanalyst-api.loadbalancer.server.port=8000
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.chessanalyst-web.rule=Host(`${CHESS_HOSTNAME}`)
+      - traefik.http.routers.chessanalyst-web.entrypoints=websecure
+      - traefik.http.routers.chessanalyst-web.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.chessanalyst-web.priority=10
+      - traefik.http.services.chessanalyst-web.loadbalancer.server.port=3000
+    restart: unless-stopped
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}
+
+volumes:
+  chessanalyst_data:
