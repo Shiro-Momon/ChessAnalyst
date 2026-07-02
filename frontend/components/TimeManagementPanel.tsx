@@ -33,7 +33,7 @@ export function TimeManagementPanel({
   }).filter((r) => r !== null);
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+    <div className="grid-2">
       <div className="panel">
         <h3 style={{ marginTop: 0, fontSize: 15 }}>Avg thinking time by move quality</h3>
         {chartData.length === 0 ? (

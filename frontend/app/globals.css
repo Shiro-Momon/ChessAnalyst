@@ -105,7 +105,8 @@ textarea.input {
 .nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   padding: 10px 20px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
@@ -195,6 +196,9 @@ table.data tbody tr:hover {
   gap: 20px;
   align-items: start;
 }
+.review-layout > * {
+  min-width: 0;
+}
 @media (max-width: 900px) {
   .review-layout {
     grid-template-columns: 1fr;
@@ -205,10 +209,26 @@ table.data tbody tr:hover {
   display: flex;
   gap: 12px;
   align-items: stretch;
+  /* cap the board by viewport height so board + eval graph fit on screen
+     without vertical scrolling; never below 300px */
+  max-width: max(300px, min(100%, calc(100vh - 280px)));
+  margin: 0 auto;
 }
 .board-area {
   flex: 1;
   min-width: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .movelist {
