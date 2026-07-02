@@ -1,0 +1,46 @@
+# Deploy from prebuilt GHCR images (no source checkout needed on the VPS).
+#   1. put this file + a filled-in .env (see .env.example) in a directory
+#   2. docker compose -f docker-compose.release.yml pull
+#   3. docker compose -f docker-compose.release.yml up -d
+# Pin a version with e.g. CHESSANALYST_VERSION=v1.0.0 in .env (default: latest).
+services:
+  backend:
+    image: ghcr.io/shiro-momon/chessanalyst-backend:${CHESSANALYST_VERSION:-latest}
+    environment:
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
+      - STOCKFISH_DEPTH=${STOCKFISH_DEPTH:-14}
+      - STOCKFISH_THREADS=${STOCKFISH_THREADS:-2}
+      - STOCKFISH_HASH_MB=${STOCKFISH_HASH_MB:-256}
+    volumes:
+      - chessanalyst_data:/data
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.chessanalyst-api.rule=Host(`${CHESS_HOSTNAME}`) && PathPrefix(`/api`)
+      - traefik.http.routers.chessanalyst-api.entrypoints=websecure
+      - traefik.http.routers.chessanalyst-api.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.chessanalyst-api.priority=20
+      - traefik.http.services.chessanalyst-api.loadbalancer.server.port=8000
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/shiro-momon/chessanalyst-frontend:${CHESSANALYST_VERSION:-latest}
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.chessanalyst-web.rule=Host(`${CHESS_HOSTNAME}`)
+      - traefik.http.routers.chessanalyst-web.entrypoints=websecure
+      - traefik.http.routers.chessanalyst-web.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.chessanalyst-web.priority=10
+      - traefik.http.services.chessanalyst-web.loadbalancer.server.port=3000
+    restart: unless-stopped
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}
+
+volumes:
+  chessanalyst_data:

@@ -27,10 +27,24 @@ docker compose -f docker-compose.local.yml up --build
 
 ## Deploy behind Traefik
 
+**From prebuilt images (recommended)** — no source checkout needed on the VPS.
+Grab `docker-compose.release.yml` and `.env.example` from the [latest release](https://github.com/Shiro-Momon/ChessAnalyst/releases):
+
 ```sh
 cp .env.example .env   # set JWT_SECRET, CHESS_HOSTNAME, TRAEFIK_NETWORK, CERT_RESOLVER
+docker compose -f docker-compose.release.yml pull
+docker compose -f docker-compose.release.yml up -d
+```
+
+**From source:**
+
+```sh
+cp .env.example .env
 docker compose up -d --build
 ```
+
+Releases are cut by pushing a version tag (`git tag v1.x.y && git push origin v1.x.y`) —
+GitHub Actions builds both images, pushes them to GHCR, and publishes the release.
 
 Both containers join your existing external Traefik network; `/api/*` routes to the
 FastAPI backend and everything else to the Next.js frontend, on the same hostname —
