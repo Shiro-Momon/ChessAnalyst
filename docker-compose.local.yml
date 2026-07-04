@@ -1,0 +1,30 @@
+# Local/test compose — no Traefik. Frontend proxies /api to the backend itself.
+# Browse at http://localhost:3000
+services:
+  backend:
+    build: ./backend
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-local-dev-secret-not-for-production-0000}
+      - COOKIE_SECURE=false
+      - STOCKFISH_DEPTH=${STOCKFISH_DEPTH:-14}
+      - STOCKFISH_THREADS=${STOCKFISH_THREADS:-2}
+      - STOCKFISH_HASH_MB=${STOCKFISH_HASH_MB:-256}
+    volumes:
+      - chessanalyst_data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - BACKEND_URL=http://backend:8000
+    environment:
+      - BACKEND_URL=http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  chessanalyst_data:

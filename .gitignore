@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ChessAnalyst extras
+backend/data/
+frontend/.next/
+frontend/node_modules/
